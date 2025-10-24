@@ -1,0 +1,8 @@
+﻿<Project>
+	<Target Name="PostBuildActions" AfterTargets="PostBuildEvent">
+		<!-- Copiar configuración compartida -->
+		<!--<Copy SourceFiles="$(SolutionDir)appsettings.json"
+			  DestinationFolder="$(OutDir)"
+			  SkipUnchangedFiles="true" />-->
+	</Target>
+</Project>

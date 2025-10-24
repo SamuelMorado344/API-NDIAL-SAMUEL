@@ -1,0 +1,43 @@
+﻿<Project>
+	<PropertyGroup>
+		<!-- Activa Central Package Management -->
+		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+	</PropertyGroup>
+
+	<ItemGroup>
+		
+		<!-- Abstraciones-->
+		<PackageVersion Include="Microsoft.Extensions.Configuration" Version="9.0.0" />
+		<PackageVersion Include="Microsoft.IdentityModel.Tokens" Version="8.14.0" />
+		<PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.14.0" />
+
+		<!-- Acceso de datos -->
+		<PackageVersion Include="Dapper" Version="2.1.66" />
+		<PackageVersion Include="Microsoft.Data.SqlClient" Version="6.1.1" />
+
+		<!-- Serilog -->
+		<PackageVersion Include="Serilog" Version="4.3.0" />
+		<PackageVersion Include="Serilog.AspNetCore" Version="9.0.0" />
+		<PackageVersion Include="Serilog.Sinks.Console" Version="6.0.0" />
+		<PackageVersion Include="Serilog.Sinks.File" Version="6.0.0" />
+		<PackageVersion Include="Serilog.Enrichers.Thread" Version="3.1.0" />
+		<PackageVersion Include="Serilog.Enrichers.Process" Version="2.0.0" />
+		<PackageVersion Include="Serilog.Exceptions" Version="8.4.0" />
+		<PackageVersion Include="Serilog.Settings.Configuration" Version="9.0.0" />
+		<PackageVersion Include="Serilog.Extensions.Logging" Version="9.0.0" />
+
+		<PackageVersion Include="FluentValidation" Version="12.0.0" />
+		<PackageVersion Include="FluentValidation.AspNetCore" Version="11.3.1" />
+
+		<!-- SSH-->
+		<PackageVersion Include="Renci.SshNet.Async" Version="1.4.0" />
+
+		<!-- Utilidades -->
+		<PackageVersion Include="CsvHelper" Version="33.1.0" />
+		<PackageVersion Include="ExcelDataReader" Version="3.8.0" />
+
+
+
+	</ItemGroup>
+
+</Project>
