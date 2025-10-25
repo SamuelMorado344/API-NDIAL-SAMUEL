@@ -4,6 +4,7 @@ using Application.Services;
 using Infrastructure.Repositories;
 using FluentValidation;
 using FluentValidation.AspNetCore;
+using Infraestructure;
 
 namespace Api.Installers
 {
@@ -18,10 +19,12 @@ namespace Api.Installers
             // Repositorios
             services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 
-            // FluentValidation
-            services.AddValidatorsFromAssemblyContaining<AuthRequestValidator>();
+            services.AddValidatorsFromAssemblyContaining<Application.Models.Auth.AuthRequestValidator>(includeInternalTypes: true);
             services.AddFluentValidationAutoValidation();
-            
+            services.AddFluentValidationClientsideAdapters();
+
+            services.AddScoped<IConnectionFactory, SqlConnectionFactory>();
+
         }
     }
 }

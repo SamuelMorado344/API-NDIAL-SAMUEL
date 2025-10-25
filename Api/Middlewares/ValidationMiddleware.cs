@@ -39,7 +39,7 @@ namespace Api.Middlewares
             if (requestBodyType != null)
             {
                 var validatorType = typeof(IValidator<>).MakeGenericType(requestBodyType);
-                var validator = _serviceProvider.GetService(validatorType) as IValidator;
+                var validator = context.RequestServices.GetService(validatorType) as IValidator;
                 if (validator != null)
                 {
                     context.Request.EnableBuffering();

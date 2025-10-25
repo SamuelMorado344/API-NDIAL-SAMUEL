@@ -2,7 +2,7 @@ using System.Net;
 using FluentValidation;
 using Serilog;
 
-namespace Api
+namespace Api.Middlewares
 {
     public class ExceptionMiddleware
     {
