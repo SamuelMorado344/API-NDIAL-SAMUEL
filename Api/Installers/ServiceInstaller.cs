@@ -15,6 +15,7 @@ namespace Api.Installers
             // Servicios de aplicación
             services.AddScoped<ITokenService, TokenService>();
             services.AddScoped<IUsuarioService, UsuarioService>();
+            services.AddScoped<ISshService, SshService>();
 
             // Repositorios
             services.AddScoped<IUsuarioRepository, UsuarioRepository>();
