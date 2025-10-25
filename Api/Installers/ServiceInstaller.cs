@@ -16,9 +16,12 @@ namespace Api.Installers
             services.AddScoped<ITokenService, TokenService>();
             services.AddScoped<IUsuarioService, UsuarioService>();
             services.AddScoped<ISshService, SshService>();
+            services.AddScoped<IExcelCsvService, ExcelCsvService>();
+
 
             // Repositorios
             services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+            services.AddScoped<IProductoRepository, ProductoRepository>();
 
             services.AddValidatorsFromAssemblyContaining<Application.Models.Auth.AuthRequestValidator>(includeInternalTypes: true);
             services.AddFluentValidationAutoValidation();

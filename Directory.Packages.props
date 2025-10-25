@@ -37,6 +37,7 @@
 		<!-- Utilidades -->
 		<PackageVersion Include="CsvHelper" Version="33.1.0" />
 		<PackageVersion Include="ExcelDataReader" Version="3.8.0" />
+		<PackageVersion Include="ExcelDataReader.DataSet" Version="3.8.0" />
 
 		<!--Document-->
 		<PackageVersion Include="Swashbuckle.AspNetCore" Version="9.0.6" />
