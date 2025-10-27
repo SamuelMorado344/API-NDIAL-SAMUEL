@@ -25,9 +25,16 @@ var installers = typeof(Program).Assembly.ExportedTypes
 installers.ForEach(installer => installer.InstallServices(builder.Services, builder.Configuration));
 
 var app = builder.Build();
+
+// Seguridad y diagnóstico global
 app.UseCors("DefaultCorsPolicy");
 app.UseRateLimiter();
 app.UseMiddleware<ExceptionMiddleware>();
+
+// Validaciones de entrada ANTES de autenticar
+app.UseMiddleware<ValidationMiddleware>();
+
+// HTTPS y documentación
 app.UseHttpsRedirection();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
@@ -42,26 +49,17 @@ if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
     });
 }
 
-app.UseAuthentication(); 
+// Seguridad y autenticación
+app.UseAuthentication();
 app.UseAuthorization();
+
+// Comunicación bidireccional (websockets)
 app.UseWebSockets();
 app.UseMiddleware<WebSocketHandlerMiddleware>();
-app.UseMiddleware<ValidationMiddleware>();
+
+//  Endpoints y controladores
 app.MapControllers();
 app.Map("/ws", WebSocketHandler.Map);
 
-//app.Map("/ws", async context =>
-//{
-//    if (context.WebSockets.IsWebSocketRequest)
-//    {
-//        var socket = await context.WebSockets.AcceptWebSocketAsync();
-//        var user = context.User;
-//        var service = context.RequestServices.GetRequiredService<WebSocketMessageService>();
-//        await service.HandleClientAsync(socket, user);
-//    }
-//    else
-//    {
-//        context.Response.StatusCode = StatusCodes.Status400BadRequest;
-//    }
-//});
 app.Run();
+

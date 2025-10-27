@@ -62,16 +62,17 @@ namespace Application.Services
         {
             var productos = await _productoRepository.GetAllAsync();
 
-            using var memory = new MemoryStream();
-            using var writer = new StreamWriter(memory, leaveOpen: true);
-            using var csv = new CsvHelper.CsvWriter(writer, CultureInfo.InvariantCulture);
+            var memory = new MemoryStream();
+            using (var writer = new StreamWriter(memory, leaveOpen: true))
+            using (var csv = new CsvHelper.CsvWriter(writer, CultureInfo.InvariantCulture))
+            {
+                await csv.WriteRecordsAsync(productos);
+                await writer.FlushAsync();
+            }
 
-            await csv.WriteRecordsAsync(productos);
-            await writer.FlushAsync();
-            memory.Position = 0;
-
-            _logger.LogInformation("Exportados {Count} productos a CSV", productos.Count());
+            memory.Position = 0; 
             return memory;
         }
+
     }
 }

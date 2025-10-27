@@ -21,7 +21,7 @@ public class ProductoRepository : IProductoRepository
     }
 
     private SqlConnection CreateConnection()
-        => new SqlConnection(_configuration.GetConnectionString("DefaultConnection"));
+        => new SqlConnection(_configuration.GetConnectionString("NDialConnection"));
 
     public async Task BulkInsertAsync(IEnumerable<Producto> productos)
     {
