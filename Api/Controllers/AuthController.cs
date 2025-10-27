@@ -38,16 +38,16 @@ namespace Api.Controllers
         /// <summary>
         /// Refresca un token JWT expirado utilizando el refresh token válido.
         /// </summary>
-        /// <param name="refreshToken">Token de refresco emitido previamente.</param>
+        /// <param name="refreshTokenRequest">Token de refresco emitido previamente.</param>
         /// <returns>Nuevo par de tokens (access y refresh).</returns>
         /// <response code="200">Tokens renovados correctamente.</response>
         /// <response code="401">Refresh token inválido o expirado.</response>
         [HttpPost("refresh")]
         [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public async Task<IActionResult> Refresh([FromBody] string refreshToken)
+        public async Task<IActionResult> Refresh([FromBody] AuthRefreshTokenRequest refreshTokenRequest)
         {
-            var tokens = await _tokenService.RefreshTokensAsync(refreshToken);
+            var tokens = await _tokenService.RefreshTokensAsync(refreshTokenRequest.RefreshToken);
             return Ok(tokens);
         }
     }
