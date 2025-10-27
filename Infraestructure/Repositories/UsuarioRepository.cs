@@ -53,7 +53,7 @@ namespace Infrastructure.Repositories
                     usuario.Direccion,
                     usuario.Email,
                     usuario.Rol,
-                    usuario.PasswordHash
+                    usuario.Password_Hash
                 },
                 commandType: System.Data.CommandType.StoredProcedure);
         }
@@ -70,7 +70,7 @@ namespace Infrastructure.Repositories
                     usuario.Direccion,
                     usuario.Email,
                     usuario.Rol,
-                    usuario.PasswordHash
+                    usuario.Password_Hash
                 },
                 commandType: System.Data.CommandType.StoredProcedure);
         }

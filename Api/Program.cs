@@ -1,5 +1,6 @@
 ﻿using Api.Installers;
 using Api.Middlewares;
+using Api.Services;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,13 +25,10 @@ var installers = typeof(Program).Assembly.ExportedTypes
 installers.ForEach(installer => installer.InstallServices(builder.Services, builder.Configuration));
 
 var app = builder.Build();
-
-
+app.UseCors("DefaultCorsPolicy");
+app.UseRateLimiter();
 app.UseMiddleware<ExceptionMiddleware>();
-
-//app.UseSerilogRequestLogging();
-
-//app.UseHttpsRedirection();
+app.UseHttpsRedirection();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
 {
@@ -44,15 +42,26 @@ if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
     });
 }
 
-
 app.UseAuthentication(); 
 app.UseAuthorization();
-
-//app.UseRateLimiter();
-
+app.UseWebSockets();
+app.UseMiddleware<WebSocketHandlerMiddleware>();
 app.UseMiddleware<ValidationMiddleware>();
-
 app.MapControllers();
+app.Map("/ws", WebSocketHandler.Map);
 
-
+//app.Map("/ws", async context =>
+//{
+//    if (context.WebSockets.IsWebSocketRequest)
+//    {
+//        var socket = await context.WebSockets.AcceptWebSocketAsync();
+//        var user = context.User;
+//        var service = context.RequestServices.GetRequiredService<WebSocketMessageService>();
+//        await service.HandleClientAsync(socket, user);
+//    }
+//    else
+//    {
+//        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+//    }
+//});
 app.Run();

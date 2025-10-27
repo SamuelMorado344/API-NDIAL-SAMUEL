@@ -18,18 +18,22 @@ namespace Application.Services
     }
 
 
-        public class TokenService : ITokenService
-        {
-            private readonly IConfiguration _config;
-            private readonly IUsuarioRepository _usuarioRepository;
+    public class TokenService : ITokenService
+    {
+        private readonly IConfiguration _config;
+        private readonly IUsuarioRepository _usuarioRepository;
+        private readonly IUsuarioRepository _repository;
+        private const int SaltSize = 16; // 128 bits
+        private const int KeySize = 32; // 256 bits
+        private const int Iterations = 100000;
 
-            public TokenService(
-                IConfiguration config,
-                IUsuarioRepository usuarioRepository)
-            {
-                _config = config;
-                _usuarioRepository = usuarioRepository;
-            }
+        public TokenService(
+            IConfiguration config,
+            IUsuarioRepository usuarioRepository)
+        {
+            _config = config;
+            _usuarioRepository = usuarioRepository;
+        }
 
         public async Task<AuthResponse> GenerateTokensAsync(AuthRequest authRequest)
         {
@@ -37,8 +41,9 @@ namespace Application.Services
             if (user == null)
                 throw new UnauthorizedAccessException("Usuario no encontrado.");
 
-            var hash = HashPassword(authRequest.Password);
-            if (hash != user.PasswordHash)
+            var isPasswordValid = VerifyPassword(authRequest.Password, user.Password_Hash);
+
+            if (!isPasswordValid)
                 throw new UnauthorizedAccessException("Credenciales inválidas.");
 
             var accessToken = GenerateAccessToken(user);
@@ -68,51 +73,80 @@ namespace Application.Services
 
             await SaveTokensAsync(user.Username, newAccessToken, newRefreshToken, expiration);
 
-            return new AuthResponse { AccessToken = newAccessToken, RefreshToken = newRefreshToken, Expiration= expiration };
+            return new AuthResponse { AccessToken = newAccessToken, RefreshToken = newRefreshToken, Expiration = expiration };
         }
 
 
         private async Task SaveTokensAsync(string username, string accessToken, string refreshToken, DateTime expere)
-            {
+        {
 
-                 await _usuarioRepository.UpdateTokenAsync(username, accessToken, refreshToken,expere );
-                   
-            }
+            await _usuarioRepository.UpdateTokenAsync(username, accessToken, refreshToken, expere);
 
-            private string GenerateAccessToken(Usuario usuario)
-            {
-                var claims = new List<Claim>
+        }
+
+        private string GenerateAccessToken(Usuario usuario)
+        {
+            var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.Name, usuario.Username),
                 new Claim(ClaimTypes.Role, usuario.Rol ?? "User"),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
 
-                var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
-                var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-                var token = new JwtSecurityToken(
-                    issuer: _config["Jwt:Issuer"],
-                    audience: _config["Jwt:Audience"],
-                    claims: claims,
-                    expires: DateTime.UtcNow.AddMinutes(15),
-                    signingCredentials: creds);
+            var token = new JwtSecurityToken(
+                issuer: _config["Jwt:Issuer"],
+                audience: _config["Jwt:Audience"],
+                claims: claims,
+                expires: DateTime.UtcNow.AddMinutes(15),
+                signingCredentials: creds);
 
-                return new JwtSecurityTokenHandler().WriteToken(token);
-            }
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
 
-            private static string GenerateRefreshToken()
-            {
-                var randomBytes = new byte[32];
-                using var rng = RandomNumberGenerator.Create();
-                rng.GetBytes(randomBytes);
-                return Convert.ToBase64String(randomBytes);
-            }
-
-        private static string HashPassword(string password)
+        private static string GenerateRefreshToken()
         {
-            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(password));
-            return Convert.ToBase64String(bytes);
+            var randomBytes = new byte[32];
+            using var rng = RandomNumberGenerator.Create();
+            rng.GetBytes(randomBytes);
+            return Convert.ToBase64String(randomBytes);
+        }
+
+
+        public static bool VerifyPassword(string password, string storedHash)
+        {
+            ArgumentNullException.ThrowIfNull(password);
+            if (string.IsNullOrWhiteSpace(storedHash)) return false;
+
+            // Expected format: iterations.salt.key
+            var parts = storedHash.Split('.', 3);
+            if (parts.Length != 3) return false;
+
+            if (!int.TryParse(parts[0], out var iterations) || iterations <= 0) return false;
+
+            byte[] salt, key;
+            try
+            {
+                salt = Convert.FromBase64String(parts[1]);
+                key = Convert.FromBase64String(parts[2]);
+            }
+            catch (FormatException)
+            {
+                return false; // base64 decode fail
+            }
+            catch (ArgumentNullException)
+            {
+                return false; // null argument to Convert.FromBase64String
+            }
+
+            // Recompute the key with the same parameters
+            using var pbkdf2 = new Rfc2898DeriveBytes(password, salt, iterations, HashAlgorithmName.SHA256);
+            var keyToCheck = pbkdf2.GetBytes(key.Length); // use stored key length
+
+            // Use constant-time comparison to avoid timing attacks
+            return CryptographicOperations.FixedTimeEquals(keyToCheck, key);
         }
     }
-    }
+}

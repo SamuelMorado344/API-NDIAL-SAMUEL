@@ -1,6 +1,7 @@
 ﻿using Application.Models.SSH;
 using Application.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Api.Controllers
 {
@@ -16,6 +17,7 @@ namespace Api.Controllers
         }
 
         [HttpPost("execute")]
+        [EnableRateLimiting("Strict")]
         public async Task<IActionResult> ExecuteCommand([FromBody] SshCommandRequest request)
         {
             var result = await _sshService.ExecuteCommandAsync(request);

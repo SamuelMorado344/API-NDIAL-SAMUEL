@@ -18,6 +18,9 @@ namespace Application.Services
     public class UsuarioService : IUsuarioService
     {
         private readonly IUsuarioRepository _repository;
+        private const int SaltSize = 16; // 128 bits
+        private const int KeySize = 32; // 256 bits
+        private const int Iterations = 100000;
 
         public UsuarioService(IUsuarioRepository repository)
         {
@@ -56,7 +59,7 @@ namespace Application.Services
                 Direccion = dto.Direccion,
                 Email = dto.Email,
                 Rol = dto.Rol,
-                PasswordHash = hash
+                Password_Hash = hash
             };
             return await _repository.InsertAsync(usuario);
         }
@@ -71,7 +74,7 @@ namespace Application.Services
                 Direccion = dto.Direccion,
                 Email = dto.Email,
                 Rol = dto.Rol,
-                PasswordHash = hash
+                Password_Hash = hash
             };
             return await _repository.UpdateAsync(usuario);
         }
@@ -83,8 +86,20 @@ namespace Application.Services
 
         private static string HashPassword(string password)
         {
-            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(password));
-            return Convert.ToBase64String(bytes);
+            ArgumentNullException.ThrowIfNull(password);
+
+            using var rng = RandomNumberGenerator.Create();
+            var salt = new byte[SaltSize];
+            rng.GetBytes(salt);
+
+            using var pbkdf2 = new Rfc2898DeriveBytes(password, salt, Iterations, HashAlgorithmName.SHA256);
+            var key = pbkdf2.GetBytes(KeySize);
+
+            var saltB64 = Convert.ToBase64String(salt);
+            var keyB64 = Convert.ToBase64String(key);
+
+            return $"{Iterations}.{saltB64}.{keyB64}";
         }
+
     }
 }

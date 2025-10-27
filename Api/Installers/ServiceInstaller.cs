@@ -1,10 +1,11 @@
-﻿using Application.Interfaces.Repositories;
+﻿using Api.Services;
+using Application.Interfaces.Repositories;
 using Application.Models.Auth;
 using Application.Services;
-using Infrastructure.Repositories;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using Infraestructure;
+using Infrastructure.Repositories;
 
 namespace Api.Installers
 {
@@ -17,6 +18,10 @@ namespace Api.Installers
             services.AddScoped<IUsuarioService, UsuarioService>();
             services.AddScoped<ISshService, SshService>();
             services.AddScoped<IExcelCsvService, ExcelCsvService>();
+
+            services.AddSingleton<WebSocketConnectionManager>();
+            services.AddSingleton<IWebSocketMessageService, WebSocketMessageService>();
+            services.AddSingleton<WebSocketMessageService>(sp => (WebSocketMessageService)sp.GetRequiredService<IWebSocketMessageService>());
 
 
             // Repositorios
